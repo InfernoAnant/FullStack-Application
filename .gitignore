@@ -1,0 +1,14 @@
+.env
+target/
+node_modules/
+.idea/
+.vscode/
+**/application-local.properties
+**/dist/
+.github
+*.experimental.*
+*.local.*
+*.ignore.*
+*.ignore
+ignore.*
+logs/
