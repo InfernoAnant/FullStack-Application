@@ -1,4 +1,4 @@
-package com.admitflow.Users.DTO;
+package com.admitflow.Security.Auth.DTO;
 
 import org.hibernate.validator.constraints.Length;
 

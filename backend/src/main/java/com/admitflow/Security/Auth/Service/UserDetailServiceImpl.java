@@ -1,4 +1,4 @@
-package com.admitflow.Users.Service;
+package com.admitflow.Security.Auth.Service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -6,9 +6,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import com.admitflow.Security.Auth.Entity.Users;
 import com.admitflow.Security.Auth.Model.UserData;
-import com.admitflow.Users.Entity.Users;
-import com.admitflow.Users.Repo.UserRepo;
+import com.admitflow.Security.Repo.UserRepo;
 
 import lombok.extern.slf4j.Slf4j;
 

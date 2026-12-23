@@ -8,8 +8,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import com.admitflow.Users.Entity.Role;
-import com.admitflow.Users.Entity.Users;
+import com.admitflow.Security.Auth.Entity.Role;
+import com.admitflow.Security.Auth.Entity.Users;
 
 import io.jsonwebtoken.lang.Collections;
 

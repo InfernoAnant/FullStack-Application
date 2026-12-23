@@ -1,4 +1,4 @@
-package com.admitflow.Users.Entity;
+package com.admitflow.Security.Auth.Entity;
 
 import java.time.LocalDateTime;
 

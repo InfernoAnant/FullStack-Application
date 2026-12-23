@@ -6,7 +6,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
-import com.admitflow.Security.Utility.SecurityErrorResponseMapper;
+import com.admitflow.Security.Auth.Utility.SecurityErrorResponseMapper;
 
 import io.jsonwebtoken.io.IOException;
 import jakarta.servlet.http.HttpServletRequest;

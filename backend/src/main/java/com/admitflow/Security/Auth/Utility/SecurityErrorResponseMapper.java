@@ -1,4 +1,4 @@
-package com.admitflow.Security.Utility;
+package com.admitflow.Security.Auth.Utility;
 
 import java.util.HashMap;
 

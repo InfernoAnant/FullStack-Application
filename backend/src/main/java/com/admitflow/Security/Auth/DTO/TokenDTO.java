@@ -1,4 +1,4 @@
-package com.admitflow.Users.DTO;
+package com.admitflow.Security.Auth.DTO;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 

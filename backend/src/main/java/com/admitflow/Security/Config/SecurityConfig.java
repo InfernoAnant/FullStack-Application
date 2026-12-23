@@ -18,8 +18,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import com.admitflow.Security.Auth.AuthErrors.DelegatedAuthenticationEntryPoint;
 import com.admitflow.Security.Auth.Filter.AuthRateLimitFilter;
 import com.admitflow.Security.Auth.Filter.JWTFilter;
+import com.admitflow.Security.Auth.Service.UserDetailServiceImpl;
 import com.admitflow.Standards.Links;
-import com.admitflow.Users.Service.UserDetailServiceImpl;
 
 @Configuration
 @EnableWebSecurity
