@@ -8,18 +8,24 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.admitflow.Security.Auth.AuthErrors.AuthorizationFailureException;
+import com.admitflow.Security.Auth.DTO.ChangePasswordRequest;
+import com.admitflow.Security.Auth.DTO.ChangeRoleRequest;
 import com.admitflow.Security.Auth.DTO.SignInDTO;
 import com.admitflow.Security.Auth.DTO.SignUpDTO;
 import com.admitflow.Security.Auth.DTO.TokenDTO;
+import com.admitflow.Security.Auth.Model.UserData;
 import com.admitflow.Security.Auth.Service.CookieService;
 import com.admitflow.Security.Auth.Service.UserService;
 import com.admitflow.Common.ApiResponse;
@@ -44,21 +50,31 @@ public class UserController {
         this.maxAge=maxAge;
         this.cookieService=cookieService;
     }
-    @PostMapping("/register")
-    public ResponseEntity<ApiResponse<String>> registerUser( @Valid @RequestBody SignUpDTO user) throws GeneralException{
-        service.register(user);
+    @PostMapping("/register/staff")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN_STAFF')")
+    public ResponseEntity<ApiResponse<String>> registerUserStaff( @Valid @RequestBody SignUpDTO user) throws GeneralException{
+        service.registerStaff(user);
+        ApiResponse<String> response = new ApiResponse<String>(true, "REGISTRATION SUCCESSFUL", "");
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+    @PostMapping("/register/applicant")
+    public ResponseEntity<ApiResponse<String>> registerUserApplicant( @Valid @RequestBody SignUpDTO user) throws GeneralException{
+        service.registerApplicant(user);
         ApiResponse<String> response = new ApiResponse<String>(true, "REGISTRATION SUCCESSFUL", "");
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
     }
     @PostMapping("/login")
-    public ResponseEntity<TokenDTO> loginUser(@Valid @RequestBody SignInDTO user) throws AuthorizationFailureException{
+    public ResponseEntity<ApiResponse<TokenDTO>> loginUser(@Valid @RequestBody SignInDTO user) throws AuthorizationFailureException{
         TokenDTO dto = service.login(user);
-        ResponseCookie cookie = cookieService.buildCookie("refresh_token",dto.refreshToken(), Duration.ofMillis(maxAge), "/api/auth");
+        ApiResponse<TokenDTO> response = new ApiResponse<>(true,"Access Refreshed", dto);
+        ResponseCookie cookie = cookieService.buildCookie("refresh_token",dto.refreshToken(), Duration.ofMillis(maxAge), "/api/v1/auth");
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(dto);
+                .body(response);
     }
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<TokenDTO>> refreshUser(
@@ -72,7 +88,7 @@ public class UserController {
         }
         TokenDTO dto = service.refresh(token);
         ApiResponse<TokenDTO> response = new ApiResponse<>(true,"Access Refreshed", dto);
-        ResponseCookie cookie = cookieService.buildCookie("refresh_token",dto.refreshToken(), Duration.ofMillis(maxAge),"/api/auth");
+        ResponseCookie cookie = cookieService.buildCookie("refresh_token",dto.refreshToken(), Duration.ofMillis(maxAge),"/api/v1/auth");
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(response);
@@ -80,10 +96,27 @@ public class UserController {
     @PostMapping("/logout")
     public ResponseEntity<TokenDTO> logoutUser(@AuthenticationPrincipal UserDetails uds) throws AuthorizationFailureException{
         service.endSession(uds);
-        ResponseCookie cleared = cookieService.buildCookie("refresh_token","", Duration.ZERO, "/api/auth");
+        ResponseCookie cleared = cookieService.buildCookie("refresh_token","", Duration.ZERO, "/api/v1/auth");
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cleared.toString())
                 .build();
     }
-    
+    @PatchMapping("/{userId}/password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @PathVariable Long userId,
+            @Valid @RequestBody ChangePasswordRequest request,
+            @AuthenticationPrincipal UserData actor) throws GeneralException, AuthorizationFailureException {
+        service.changePassword(userId, request, actor);
+        return ResponseEntity.ok(ApiResponse.ok("Password updated", null));
+    }
+
+    @PatchMapping("/{userId}/role")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_STAFF')")
+    public ResponseEntity<ApiResponse<Void>> changeRole(
+            @PathVariable Long userId,
+            @Valid @RequestBody ChangeRoleRequest request,
+            @AuthenticationPrincipal UserData actor) throws GeneralException, AuthorizationFailureException {
+        service.changeRole(userId, request.role(), actor);
+        return ResponseEntity.ok(ApiResponse.ok("Role updated", null));
+    }
 }

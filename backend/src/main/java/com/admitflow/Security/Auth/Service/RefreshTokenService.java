@@ -20,9 +20,9 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class RefreshTokenService {
-    @Value("${software.jwt.refresh.life}")
+    @Value("${app.jwt.refresh-token-ttl}")
     private long refreshTokenLife;
-    @Value("${software.jwt.refresh.secret}")
+    @Value("${app.jwt.refresh-token-secret}")
     private String secretKey;
     public String generateToken(String username){
         Map<String,Object> claims = new HashMap<>();

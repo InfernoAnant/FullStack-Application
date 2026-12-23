@@ -18,9 +18,10 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class AuthRateLimitFilter extends OncePerRequestFilter {
 
-    private static final String LOGIN_PATH = "/api/auth/login";
-    private static final String REGISTER_PATH = "/api/auth/register";
-    private static final String REFRESH_PATH = "/api/auth/refresh";
+    private static final String LOGIN_PATH = "/api/v1/auth/login";
+    private static final String REGISTER_PATH_STAFF = "/api/v1/auth/register/staff";
+    private static final String REGISTER_PATH_APPLICANT = "/api/v1/auth/register/applicant";
+    private static final String REFRESH_PATH = "/api/v1/auth/refresh";
 
     private static final Duration WINDOW = Duration.ofMinutes(1);
     private static final int LOGIN_MAX_REQUESTS = 10;
@@ -85,7 +86,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 
     private int maxRequestsFor(String path) {
         return switch (path) {
-            case REGISTER_PATH -> REGISTER_MAX_REQUESTS;
+            case REGISTER_PATH_APPLICANT,REGISTER_PATH_STAFF -> REGISTER_MAX_REQUESTS;
             case REFRESH_PATH -> REFRESH_MAX_REQUESTS;
             case LOGIN_PATH -> LOGIN_MAX_REQUESTS;
             default -> GENERAL_MAX_REQUESTS;
@@ -95,7 +96,8 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private String endpointTag(String path) {
         return switch (path) {
             case LOGIN_PATH -> "login";
-            case REGISTER_PATH -> "register";
+            case REGISTER_PATH_APPLICANT -> "register_applicant";
+            case REGISTER_PATH_STAFF -> "register_staff";
             case REFRESH_PATH -> "refresh";
             default -> "auth";
         };

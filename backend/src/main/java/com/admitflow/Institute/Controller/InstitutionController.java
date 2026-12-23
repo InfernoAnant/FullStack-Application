@@ -8,11 +8,15 @@ import com.admitflow.Institute.DTO.InstitutionResponse;
 import com.admitflow.Institute.DTO.UpdateInstitutionRequest;
 import com.admitflow.Institute.Entity.Institution;
 import com.admitflow.Institute.Service.InstitutionService;
+import com.admitflow.Security.Auth.Model.UserData;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -35,6 +39,7 @@ public class InstitutionController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<ApiResponse<InstitutionResponse>> create(
             @Valid @RequestBody CreateInstitutionRequest request) {
         Institution created = institutionService.create(request.code(), request.name());
@@ -44,6 +49,7 @@ public class InstitutionController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','APPLICANT','ADMIN_STAFF')")
     public ResponseEntity<ApiResponse<List<InstitutionResponse>>> findAll() {
         List<InstitutionResponse> items = institutionService.findAll()
                 .stream()
@@ -53,35 +59,42 @@ public class InstitutionController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','APPLICANT','ADMIN_STAFF')")
     public ResponseEntity<ApiResponse<InstitutionResponse>> findById(@PathVariable Long id) {
         Institution institution = institutionService.findById(id);
         return ResponseEntity.ok(ApiResponse.ok(InstitutionResponse.from(institution)));
     }
 
     @GetMapping("/by-code/{code}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','APPLICANT','ADMIN_STAFF')")
     public ResponseEntity<ApiResponse<InstitutionResponse>> findByCode(@PathVariable String code) {
         Institution institution = institutionService.findByCode(code);
         return ResponseEntity.ok(ApiResponse.ok(InstitutionResponse.from(institution)));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN_STAFF')")
     public ResponseEntity<ApiResponse<InstitutionResponse>> update(
+            @AuthenticationPrincipal UserData actor,
             @PathVariable Long id,
             @Valid @RequestBody UpdateInstitutionRequest request) throws GeneralException {
         Institution updated = institutionService.update(
                 id,
                 request.code(),
                 request.name(),
-                request.status()
+                request.status(),
+                actor
         );
         return ResponseEntity.ok(ApiResponse.ok("Institution updated", InstitutionResponse.from(updated)));
     }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN_STAFF')")
     public ResponseEntity<ApiResponse<Void>> updateStatus(
+            @AuthenticationPrincipal UserData actor,
             @PathVariable Long id,
             @RequestParam @NotBlank String status) throws GeneralException {
-        boolean updated = institutionService.changeActiveStatus(id, status);
+        boolean updated = institutionService.changeActiveStatus(id, status,actor);
         if (!updated) {
             return ResponseEntity
                     .status(HttpStatus.NOT_FOUND)
@@ -91,8 +104,9 @@ public class InstitutionController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
-        boolean deactivated = institutionService.delete(id);
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN_STAFF')")
+    public ResponseEntity<ApiResponse<Void>> delete(@AuthenticationPrincipal UserData actor, @PathVariable Long id) throws GeneralException {
+        boolean deactivated = institutionService.delete(id,actor);
         if (!deactivated) {
             return ResponseEntity
                     .status(HttpStatus.NOT_FOUND)

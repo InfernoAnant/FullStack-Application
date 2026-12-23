@@ -1,8 +1,5 @@
 package com.admitflow.Security.Auth.Entity;
 
-import java.time.LocalDateTime;
-
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,73 +7,103 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.time.Instant;
 
 @Entity
-@Table(name="user_data")
+@Table(
+        name = "user_data",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uq_user_data_inst_email", columnNames = {"institution_id", "email"}),
+        },
+        indexes = {
+                @Index(name = "idx_user_data_institution", columnList = "institution_id")
+        }
+)
 public class Users {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private int id;
-    @Column(unique = true, nullable = false, updatable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_id")
+    private Long userId;
+
+    @Column(name = "institution_id")
+    private Long institutionId;
+
+
+    @Column(name = "email", nullable = false, length = 255)
     private String email;
-    @Column(unique = true, nullable = false, updatable = false)
-    private String username;
-    @Column(unique = false, nullable = false, updatable = true)
-    private String password;
+
+    @Column(name = "password_hash", nullable = false, length = 255)
+    private String passwordHash;
+
     @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, length = 64)
     private Role role;
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime lastLogin;
-    
-    public Users(){}
-    public Users(String email, String username, String password) {
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "last_login")
+    private Instant lastLogin;
+
+    public Users() {}
+
+    public Users(Long institutionId, String email, String passwordHash, Role role) {
+        this.institutionId = institutionId;
         this.email = email;
-        this.username = username;
-        this.password = password;
-        this.role = Role.USER;
-        this.createdAt=LocalDateTime.now();
-        this.lastLogin=LocalDateTime.now();
+        this.passwordHash = passwordHash;
+        this.role = role;
+        this.createdAt = Instant.now();
     }
-    public int getId() {
-        return id;
+
+    public Long getUserId() {
+        return userId;
     }
-    public String getUsername() {
-        return username;
+
+    public Long getInstitutionId() {
+        return institutionId;
     }
-    public void setUsername(String username) {
-        this.username = username;
+
+    public void setInstitutionId(Long institutionId) {
+        this.institutionId = institutionId;
     }
+
     public String getEmail() {
         return email;
     }
+
     public void setEmail(String email) {
         this.email = email;
     }
-    public String getPassword() {
-        return password;
+
+    public String getPasswordHash() {
+        return passwordHash;
     }
-    public void setPassword(String password) {
-        this.password = password;
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+
+    public Role getRole() {
+        return role;
     }
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-    public LocalDateTime getLastLogin() {
-        return lastLogin;
-    }
-    public void setLastLogin(LocalDateTime lastLogin) {
-        this.lastLogin = lastLogin;
-    }
+
     public void setRole(Role role) {
         this.role = role;
     }
-    public Role getRole() {
-        return role;
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getLastLogin() {
+        return lastLogin;
+    }
+
+    public void setLastLogin(Instant lastLogin) {
+        this.lastLogin = lastLogin;
     }
 }

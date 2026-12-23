@@ -1,5 +1,5 @@
 package com.admitflow.Security.Auth.Entity;
 
 public enum Role {
-    SUPER_ADMIN, STANDARDs_ADMIN, USER
+    APPLICANT, PRINCIPAL, ACCOUNTS, OFFICE_STAFF, ADMIN_STAFF, SUPER_ADMIN, STAFF_USER
 }

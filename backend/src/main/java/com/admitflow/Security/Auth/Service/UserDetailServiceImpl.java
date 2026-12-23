@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.admitflow.Security.Auth.Entity.Users;
 import com.admitflow.Security.Auth.Model.UserData;
-import com.admitflow.Security.Repo.UserRepo;
+import com.admitflow.Security.Auth.Repo.UserRepo;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,9 +21,7 @@ public class UserDetailServiceImpl implements UserDetailsService {
         this.db=db;
     }
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Users user = db.findByEmail(email);
-        if (user == null)
-            throw new UsernameNotFoundException("Email No registered");
+        Users user = db.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User Not found"));
         return new UserData(user);
     }
 }

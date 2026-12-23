@@ -32,4 +32,7 @@ public class CryptoService {
         String encodedString = encoder.encode(input);
         return encodedString;
     }
+    public boolean matchesBcrypt(String target, String base) {
+        return encoder.matches(target, base);
+    }
 }

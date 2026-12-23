@@ -19,9 +19,9 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 @Service
 public class JWTService {
-    @Value("${software.jwt.access.secret}")
+    @Value("${app.jwt.access-token-secret}")
     private String secretKey;
-    @Value("${software.jwt.access.life}")
+    @Value("${app.jwt.access-token-ttl}")
     private long accessTokenLife;
     public String generateToken(String username){
         Map<String,Object> claims = new HashMap<>();

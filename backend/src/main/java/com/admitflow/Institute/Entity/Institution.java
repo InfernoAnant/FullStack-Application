@@ -40,6 +40,7 @@ public class Institution {
         this.code = code;
         this.name = name;
         this.status = InstitutionStatus.INACTIVE;
+        this.createdAt = OffsetDateTime.now();
     }
 
     public Long getInstitutionId() {
