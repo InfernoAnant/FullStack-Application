@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
+import { submitApplication, uploadDocument } from '../api/applications'
+import type { Application } from '../api/applications'
+import { requiredDocuments } from '../documents'
 import DocumentUpload from './DocumentUpload'
+import type { SelectedFiles } from './DocumentUpload'
 import './ApplicationForm.css'
-
 
 const emptyForm = {
   name: '',
@@ -43,22 +46,52 @@ function validate(values: FormValues): FormErrors {
   return errors
 }
 
-function ApplicationForm() {
-  const [values, setValues] = useState<FormValues>(emptyForm)
+type Props = {
+  loginEmail: string
+  onSubmitted: (application: Application) => void
+}
+
+function ApplicationForm({ loginEmail, onSubmitted }: Props) {
+  const [values, setValues] = useState<FormValues>({ ...emptyForm, email: loginEmail })
   const [errors, setErrors] = useState<FormErrors>({})
-  const [isValid, setIsValid] = useState(false)
+  const [files, setFiles] = useState<SelectedFiles>({})
+  const [submitError, setSubmitError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
   function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = event.target
     setValues({ ...values, [name]: value })
-    setIsValid(false)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setSubmitError('')
+
     const foundErrors = validate(values)
     setErrors(foundErrors)
-    setIsValid(Object.keys(foundErrors).length === 0)
+    if (Object.keys(foundErrors).length > 0) {
+      setSubmitError('Please fix the fields marked in red')
+      return
+    }
+
+    const chosen = requiredDocuments(values.category).filter(({ type }) => files[type])
+    if (chosen.length === 0) {
+      setSubmitError('Attach at least one document')
+      return
+    }
+
+    setIsSaving(true)
+    try {
+      const application = await submitApplication({ ...values, mobile: values.mobile.trim() })
+      for (const { type } of chosen) {
+        // If one upload fails, the next page shows it as not uploaded so it can be tried again
+        await uploadDocument(application.applicationId, type, files[type]!).catch(() => undefined)
+      }
+      onSubmitted(application)
+    } catch (problem) {
+      setSubmitError((problem as Error).message)
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -80,7 +113,7 @@ function ApplicationForm() {
         {errors.mobile && <p className="field-error">{errors.mobile}</p>}
 
         <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" value={values.email} onChange={handleChange} />
+        <input id="email" name="email" type="email" value={values.email} readOnly />
         {errors.email && <p className="field-error">{errors.email}</p>}
 
         <label htmlFor="cetRollNo">CET roll number</label>
@@ -100,12 +133,13 @@ function ApplicationForm() {
         </select>
         {errors.category && <p className="field-error">{errors.category}</p>}
 
-        <DocumentUpload category={values.category} />
+        <DocumentUpload category={values.category} files={files} onChange={setFiles} />
 
-        <button type="submit">Check details</button>
+        <button type="submit" disabled={isSaving}>
+          {isSaving ? 'Submitting…' : 'Submit application'}
+        </button>
+        {submitError && <p className="field-error">{submitError}</p>}
       </form>
-
-      {isValid && <p className="form-success">All details look good. Saving comes next.</p>}
     </main>
   )
 }
