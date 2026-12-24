@@ -16,6 +16,8 @@ import com.admitflow.Security.Cryptography.CryptoService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Objects;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -59,14 +61,13 @@ public class UserService {
     }
 
     @Transactional
-    public void registerStaff(SignUpDTO dto) throws GeneralException {
+    public void registerStaff(SignUpDTO dto, UserData actor) throws GeneralException {
+        assertTenantAccess(actor, dto.institutionId());
         String normalizedEmail = dto.email().trim().toLowerCase(Locale.ROOT);
-
         if (userRepo.existsByInstitutionIdAndEmail(dto.institutionId(), normalizedEmail)) {
             log.warn("Rejected registration; duplicate email in institutionId={}", dto.institutionId());
             throw new GeneralException("409:Email already exists");
         }
-
         String encodedPassword = encoder.encodeBcrypt(dto.password());
         Users user = new Users(
                 dto.institutionId(),
@@ -279,5 +280,15 @@ public class UserService {
         cacheService.evict(refreshTokenKey(targetUserId));
         log.info("Updated role targetUserId={} from={} to={} actorId={}",
                 targetUserId, currentRole, newRole, actor.getUserId());
+    }
+     private void assertTenantAccess(UserData actor, Long targetInstitutionId) throws GeneralException {
+        if (actor == null) {
+            throw new GeneralException("401:Unauthorized");
+        }
+        if (actor.getRole() == Role.ADMIN_STAFF) {
+            if (actor.getInstitutionId() == null || !Objects.equals(actor.getInstitutionId(), targetInstitutionId)) {
+                throw new GeneralException("404:Institute Not Found");
+            }
+        }
     }
 }

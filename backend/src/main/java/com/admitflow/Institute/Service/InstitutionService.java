@@ -9,6 +9,8 @@ import com.admitflow.Security.Auth.Model.UserData;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -47,7 +49,8 @@ public class InstitutionService {
         return institutionRepo.findAll();
     }
 
-    public Institution findById(Long id) {
+    public Institution findById(Long id, UserData actor) throws GeneralException {
+        if(actor.getRole()!=Role.APPLICANT) assertTenantAccess(actor, id);
         return institutionRepo.findById(id)
                 .orElseThrow(() -> {
                     log.warn("Institution not found id={}", id);
@@ -55,21 +58,24 @@ public class InstitutionService {
                 });
     }
 
-    public Institution findByCode(String code) {
+    public Institution findByCode(String code, UserData actor) throws GeneralException {
         String normalizedCode = normalizeCode(code);
-        return institutionRepo.findByCode(normalizedCode)
+        Institution institution = institutionRepo.findByCode(normalizedCode)
                 .orElseThrow(() -> {
                     log.warn("Institution not found code={}", normalizedCode);
                     return new NoSuchElementException("Institution not found with code: " + normalizedCode);
                 });
+        if(actor.getRole()!=Role.APPLICANT) assertTenantAccess(actor, institution.getInstitutionId());
+        return institution;
     }
 
     @Transactional(readOnly = false)
-    public Institution update(Long id, String code, String name, String status, UserData actor) throws GeneralException {
-        Institution existing = findById(id);
-        if(actor.getRole() == Role.ADMIN_STAFF){
-            if(actor.getInstitutionId()!=existing.getInstitutionId()) throw new GeneralException("404:Institute Not Found");
-        }
+    public Institution update(Long id, String code, String name, String status, UserData actor)
+            throws GeneralException {
+        assertTenantAccess(actor, id);
+        Institution existing = institutionRepo.findById(id).orElseThrow(()->
+            new NoSuchElementException("Institution not found: " + id)
+        );
         if (code != null && !code.isBlank()) {
             String normalizedCode = normalizeCode(code);
             if (!normalizedCode.equals(existing.getCode()) && institutionRepo.existsByCode(normalizedCode)) {
@@ -95,9 +101,7 @@ public class InstitutionService {
 
     @Transactional(readOnly = false)
     public boolean changeActiveStatus(Long instituteId, String status, UserData actor) throws GeneralException {
-        if(actor.getRole() == Role.ADMIN_STAFF){
-            if(actor.getInstitutionId()!=instituteId) throw new GeneralException("404:Institute Not Found");
-        }
+        assertTenantAccess(actor,instituteId);
         InstitutionStatus newStatus = normalizeStatus(status);
         int ok = institutionRepo.updateStatusById(instituteId, newStatus);
         if (ok == 1) {
@@ -110,9 +114,7 @@ public class InstitutionService {
 
     @Transactional(readOnly = false)
     public boolean delete(Long id, UserData actor) throws GeneralException {
-        if(actor.getRole() == Role.ADMIN_STAFF){
-            if(actor.getInstitutionId()!=id) throw new GeneralException("404:Institute Not Found");
-        }
+        assertTenantAccess(actor, id);
         int ok = institutionRepo.updateStatusById(id, InstitutionStatus.INACTIVE);
         if (ok == 1) {
             log.info("Deactivated institution id={}", id);
@@ -143,6 +145,17 @@ public class InstitutionService {
         } catch (IllegalArgumentException e) {
             log.warn("Invalid institution status value received");
             throw new GeneralException("400:INVALID STATUS");
+        }
+    }
+
+    private void assertTenantAccess(UserData actor, Long targetInstitutionId) throws GeneralException {
+        if (actor == null) {
+            throw new GeneralException("401:Unauthorized");
+        }
+        if (actor.getRole() == Role.ADMIN_STAFF) {
+            if (actor.getInstitutionId() == null || !Objects.equals(actor.getInstitutionId(), targetInstitutionId)) {
+                throw new GeneralException("404:Institute Not Found");
+            }
         }
     }
 }

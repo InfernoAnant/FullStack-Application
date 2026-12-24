@@ -4,6 +4,7 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 import javax.crypto.SecretKey;
@@ -23,17 +24,18 @@ public class JWTService {
     private String secretKey;
     @Value("${app.jwt.access-token-ttl}")
     private long accessTokenLife;
-    public String generateToken(String username){
-        Map<String,Object> claims = new HashMap<>();
-        return Jwts
-                    .builder()
-                    .claims()
-                    .add(claims)
-                    .issuedAt(Time.afterNow(0)).expiration(Time.afterNow(accessTokenLife))
-                    .subject(username)
-                    .and()
-                    .signWith(getKey())
-                    .compact();
+    public String generateToken(String username) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("jti", UUID.randomUUID().toString());
+        return Jwts.builder()
+                .claims()
+                .add(claims)
+                .issuedAt(Time.afterNow(0))
+                .expiration(Time.afterNow(accessTokenLife))
+                .subject(username)
+                .and()
+                .signWith(getKey())
+                .compact();
     }
     private SecretKey getKey(){
         byte[] key = Base64.getDecoder().decode(secretKey);

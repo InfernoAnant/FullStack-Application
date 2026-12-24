@@ -52,8 +52,8 @@ public class UserController {
     }
     @PostMapping("/register/staff")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN_STAFF')")
-    public ResponseEntity<ApiResponse<String>> registerUserStaff( @Valid @RequestBody SignUpDTO user) throws GeneralException{
-        service.registerStaff(user);
+    public ResponseEntity<ApiResponse<String>> registerUserStaff(@AuthenticationPrincipal UserData actor, @Valid @RequestBody SignUpDTO user) throws GeneralException{
+        service.registerStaff(user,actor);
         ApiResponse<String> response = new ApiResponse<String>(true, "REGISTRATION SUCCESSFUL", "");
         return ResponseEntity
                 .status(HttpStatus.CREATED)

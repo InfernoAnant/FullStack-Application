@@ -60,15 +60,15 @@ public class InstitutionController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','APPLICANT','ADMIN_STAFF')")
-    public ResponseEntity<ApiResponse<InstitutionResponse>> findById(@PathVariable Long id) {
-        Institution institution = institutionService.findById(id);
+    public ResponseEntity<ApiResponse<InstitutionResponse>> findById(@AuthenticationPrincipal UserData actor,@PathVariable Long id) throws GeneralException {
+        Institution institution = institutionService.findById(id,actor);
         return ResponseEntity.ok(ApiResponse.ok(InstitutionResponse.from(institution)));
     }
 
     @GetMapping("/by-code/{code}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','APPLICANT','ADMIN_STAFF')")
-    public ResponseEntity<ApiResponse<InstitutionResponse>> findByCode(@PathVariable String code) {
-        Institution institution = institutionService.findByCode(code);
+    public ResponseEntity<ApiResponse<InstitutionResponse>> findByCode(@AuthenticationPrincipal UserData actor,@PathVariable String code) throws GeneralException {
+        Institution institution = institutionService.findByCode(code,actor);
         return ResponseEntity.ok(ApiResponse.ok(InstitutionResponse.from(institution)));
     }
 

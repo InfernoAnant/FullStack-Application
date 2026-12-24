@@ -9,7 +9,7 @@ CREATE TABLE user_data (
 
     CONSTRAINT uq_user_data_inst_email    UNIQUE (institution_id, email),
     CONSTRAINT chk_user_data_role CHECK (
-        role IN ('APPLICANT', 'PRINCIPAL', 'ACCOUNTS', 'OFFICE_STAFF', 'ADMIN_STAFF', 'SUPER_ADMIN', 'STAFF_USER')
+        role IN ('APPLICANT', 'PRINCIPAL', 'ACCOUNTS', 'OFFICE_STAFF', 'ADMIN_STAFF', 'SUPER_ADMIN', 'STAFF_USER', 'ADMISSIONS_IN_CHARGE')
     )
 );
 
