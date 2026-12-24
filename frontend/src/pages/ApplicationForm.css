@@ -45,3 +45,21 @@
   margin-top: 16px;
   color: #15803d;
 }
+
+.application-page select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+}
+
+.document-section {
+  margin-top: 32px;
+}
+
+.document-selected {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}

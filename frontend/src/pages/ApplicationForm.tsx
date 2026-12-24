@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
+import DocumentUpload from './DocumentUpload'
 import './ApplicationForm.css'
+
 
 const emptyForm = {
   name: '',
@@ -8,6 +10,7 @@ const emptyForm = {
   mobile: '',
   email: '',
   cetRollNo: '',
+  category: '',
 }
 
 type FormValues = typeof emptyForm
@@ -33,6 +36,9 @@ function validate(values: FormValues): FormErrors {
   if (!values.cetRollNo.trim()) {
     errors.cetRollNo = 'Enter your CET roll number'
   }
+  if (!values.category) {
+    errors.category = 'Select your category'
+  }
 
   return errors
 }
@@ -42,7 +48,7 @@ function ApplicationForm() {
   const [errors, setErrors] = useState<FormErrors>({})
   const [isValid, setIsValid] = useState(false)
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = event.target
     setValues({ ...values, [name]: value })
     setIsValid(false)
@@ -80,6 +86,21 @@ function ApplicationForm() {
         <label htmlFor="cetRollNo">CET roll number</label>
         <input id="cetRollNo" name="cetRollNo" value={values.cetRollNo} onChange={handleChange} />
         {errors.cetRollNo && <p className="field-error">{errors.cetRollNo}</p>}
+
+        <label htmlFor="category">Category</label>
+        <select id="category" name="category" value={values.category} onChange={handleChange}>
+          <option value="">Choose one</option>
+          <option value="OPEN">OPEN</option>
+          <option value="SC">SC</option>
+          <option value="ST">ST</option>
+          <option value="OBC">OBC</option>
+          <option value="VJ_NT">VJ / NT</option>
+          <option value="SEBC">SEBC</option>
+          <option value="EWS">EWS</option>
+        </select>
+        {errors.category && <p className="field-error">{errors.category}</p>}
+
+        <DocumentUpload category={values.category} />
 
         <button type="submit">Check details</button>
       </form>
