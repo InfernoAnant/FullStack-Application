@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getMyApplication } from './api/applications'
 import type { Application } from './api/applications'
 import ApplicationForm from './pages/ApplicationForm'
 import ApplicationStatus from './pages/ApplicationStatus'
@@ -10,7 +11,10 @@ function App() {
   const [role, setRole] = useState('')
   const [application, setApplication] = useState<Application | null>(null)
 
-  function handleLogin(loginEmail: string, loginRole: string) {
+  async function handleLogin(loginEmail: string, loginRole: string) {
+    if (loginRole === 'APPLICANT') {
+      setApplication(await getMyApplication())
+    }
     setEmail(loginEmail)
     setRole(loginRole)
   }

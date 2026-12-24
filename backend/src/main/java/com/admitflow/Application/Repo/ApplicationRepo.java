@@ -9,5 +9,7 @@ public interface ApplicationRepo extends JpaRepository<Application, Long> {
 
     Optional<Application> findByApplicationIdAndInstitutionId(Long applicationId, Long institutionId);
 
+    Optional<Application> findByApplicantId(Long applicantId);
+
     List<Application> findByInstitutionIdOrderByApplicationIdDesc(Long institutionId);
 }

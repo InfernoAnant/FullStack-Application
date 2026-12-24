@@ -98,3 +98,7 @@ export function reviewDocument(
 ): Promise<UploadedDocument> {
   return postJson<UploadedDocument>(`/applications/${applicationId}/documents/${docId}/verify`, { status, reason })
 }
+
+export function getMyApplication(): Promise<Application | null> {
+  return request<Application | null>('/applications/mine')
+}

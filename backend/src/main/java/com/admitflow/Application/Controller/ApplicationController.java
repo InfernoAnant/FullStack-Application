@@ -46,6 +46,12 @@ public class ApplicationController {
         return ResponseEntity.ok(ApiResponse.ok(applicationService.listForStaff(actor)));
     }
 
+    @GetMapping("/mine")
+    @PreAuthorize("hasRole('APPLICANT')")
+    public ResponseEntity<ApiResponse<ApplicationResponse>> findMine(@AuthenticationPrincipal UserData actor) {
+        return ResponseEntity.ok(ApiResponse.ok(applicationService.findMine(actor)));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('APPLICANT','OFFICE_STAFF','ADMIN_STAFF','ADMISSIONS_IN_CHARGE','PRINCIPAL')")
     public ResponseEntity<ApiResponse<ApplicationResponse>> findById(

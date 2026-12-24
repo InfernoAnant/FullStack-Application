@@ -72,6 +72,14 @@ public class ApplicationService {
                 .toList();
     }
 
+        // Returns null when this applicant has not submitted anything yet
+    public ApplicationResponse findMine(UserData actor) {
+        return applicantRepo.findByInstitutionIdAndEmail(actor.getInstitutionId(), actor.getUsername())
+                .flatMap(applicant -> applicationRepo.findByApplicantId(applicant.getApplicantId())
+                        .map(application -> ApplicationResponse.from(application, applicant)))
+                .orElse(null);
+    }
+
     public ApplicationResponse findById(Long applicationId, UserData actor) throws GeneralException {
         Application application = applicationRepo
                 .findByApplicationIdAndInstitutionId(applicationId, actor.getInstitutionId())

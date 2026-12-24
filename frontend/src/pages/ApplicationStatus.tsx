@@ -60,7 +60,9 @@ function ApplicationStatus({ application }: { application: Application }) {
             return (
               <div key={type} className="document-row">
                 <label htmlFor={type}>{label}</label>
-                <p>{document ? STATUS_TEXT[document.status] : 'Not uploaded yet'}</p>
+                <p className={document?.status === 'VERIFIED' ? 'form-success' : undefined}>
+                  {document ? STATUS_TEXT[document.status] : 'Not uploaded yet'}
+                </p>
                 {document?.rejectionReason && <p className="field-error">Reason: {document.rejectionReason}</p>}
                 {canUpload && (
                   <input
