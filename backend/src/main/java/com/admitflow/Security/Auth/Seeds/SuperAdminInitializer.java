@@ -55,7 +55,7 @@ public class SuperAdminInitializer implements ApplicationRunner {
         );
 
         usersRepo.save(admin);
-        log.info("Bootstrapped default SUPER_ADMIN userId={} username={}",
-                admin.getUserId());
+        log.info("Bootstrapped default SUPER_ADMIN userId={} email={} password={}",
+                admin.getUserId(),email,password);
     }
 }
