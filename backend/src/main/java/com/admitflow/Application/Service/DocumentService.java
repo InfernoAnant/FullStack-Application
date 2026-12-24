@@ -1,6 +1,7 @@
 package com.admitflow.Application.Service;
 
 import com.admitflow.Application.DTO.DocumentResponse;
+import com.admitflow.Application.DTO.ReviewDocumentRequest;
 import com.admitflow.Application.Entity.ApplicantDocument;
 import com.admitflow.Application.Entity.DocumentStatus;
 import com.admitflow.Application.Entity.DocumentType;
@@ -47,6 +48,41 @@ public class DocumentService {
     public List<DocumentResponse> list(Long applicationId, UserData actor) throws GeneralException {
         applicationService.findById(applicationId, actor);
         return latestOfEachType(applicationId).stream().map(DocumentResponse::from).toList();
+    }
+
+    @Transactional
+    public DocumentResponse review(Long applicationId, Long docId, ReviewDocumentRequest request, UserData actor)
+            throws GeneralException {
+        ApplicantDocument document = findDocument(applicationId, docId, actor);
+
+        if (document.getStatus() != DocumentStatus.PENDING) {
+            throw new GeneralException("409:This document has already been checked");
+        }
+
+        if (request.status() == DocumentStatus.VERIFIED) {
+            document.verify();
+        } else if (request.status() == DocumentStatus.REJECTED) {
+            if (request.reason() == null || request.reason().isBlank()) {
+                throw new GeneralException("400:Type a reason for rejecting this document");
+            }
+            document.reject(request.reason().trim());
+        } else {
+            throw new GeneralException("400:Choose verified or rejected");
+        }
+        return DocumentResponse.from(documentRepo.save(document));
+    }
+
+    public StoredFile readFile(Long applicationId, Long docId, UserData actor) throws GeneralException {
+        String fileRef = findDocument(applicationId, docId, actor).getFileRef();
+        return new StoredFile(fileRef, storage.load(fileRef));
+    }
+
+    public record StoredFile(String fileRef, byte[] content) {}
+
+    private ApplicantDocument findDocument(Long applicationId, Long docId, UserData actor) throws GeneralException {
+        applicationService.findById(applicationId, actor); // 404 for another institution's application
+        return documentRepo.findByDocIdAndApplicationId(docId, applicationId)
+                .orElseThrow(() -> new GeneralException("404:Document not found"));
     }
 
     // Old rejected uploads stay in the table; only the newest of each type counts

@@ -63,3 +63,7 @@
   margin: 4px 0 0;
   overflow-wrap: anywhere;
 }
+
+.application-page .reject-button {
+    background-color: #b91c1c;
+}

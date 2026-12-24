@@ -4,7 +4,7 @@ import { login } from '../api/applications'
 import './ApplicationForm.css'
 
 // TEMPORARY: remove this page when the team's real login screen is ready
-function TemporaryLogin({ onLogin }: { onLogin: (email: string) => void }) {
+function TemporaryLogin({ onLogin }: { onLogin: (email: string, role: string) => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -14,8 +14,8 @@ function TemporaryLogin({ onLogin }: { onLogin: (email: string) => void }) {
     setError('')
     const cleanEmail = email.trim().toLowerCase()
     try {
-      await login(cleanEmail, password)
-      onLogin(cleanEmail)
+      const role = await login(cleanEmail, password)
+      onLogin(cleanEmail, role)
     } catch (problem) {
       setError((problem as Error).message)
     }

@@ -19,6 +19,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import com.admitflow.Application.DTO.ReviewDocumentRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/api/v1/applications/{applicationId}/documents")
@@ -49,5 +53,29 @@ public class DocumentController {
             @AuthenticationPrincipal UserData actor,
             @PathVariable Long applicationId) throws GeneralException {
         return ResponseEntity.ok(ApiResponse.ok(documentService.list(applicationId, actor)));
+    }
+
+    @PostMapping("/{docId}/verify")
+    @PreAuthorize("hasAnyRole('OFFICE_STAFF','ADMIN_STAFF')")
+    public ResponseEntity<ApiResponse<DocumentResponse>> review(
+            @AuthenticationPrincipal UserData actor,
+            @PathVariable Long applicationId,
+            @PathVariable Long docId,
+            @Valid @RequestBody ReviewDocumentRequest request) throws GeneralException {
+        DocumentResponse saved = documentService.review(applicationId, docId, request, actor);
+        return ResponseEntity.ok(ApiResponse.ok("Document checked", saved));
+    }
+
+    @GetMapping("/{docId}/file")
+    @PreAuthorize("hasAnyRole('APPLICANT','OFFICE_STAFF','ADMIN_STAFF')")
+    public ResponseEntity<byte[]> file(
+            @AuthenticationPrincipal UserData actor,
+            @PathVariable Long applicationId,
+            @PathVariable Long docId) throws GeneralException {
+        DocumentService.StoredFile file = documentService.readFile(applicationId, docId, actor);
+        MediaType type = MediaType.IMAGE_JPEG;
+        if (file.fileRef().endsWith(".pdf")) type = MediaType.APPLICATION_PDF;
+        if (file.fileRef().endsWith(".png")) type = MediaType.IMAGE_PNG;
+        return ResponseEntity.ok().contentType(type).body(file.content());
     }
 }

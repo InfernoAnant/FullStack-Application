@@ -53,6 +53,20 @@ public class ApplicantDocument {
         return docId;
     }
 
+    public void verify() {
+        this.status = DocumentStatus.VERIFIED;
+        this.rejectionReason = null;
+    }
+
+    public void reject(String reason) {
+        this.status = DocumentStatus.REJECTED;
+        this.rejectionReason = reason;
+    }
+
+    public String getFileRef() {
+        return fileRef;
+    }
+
     public DocumentType getDocType() {
         return docType;
     }

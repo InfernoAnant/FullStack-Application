@@ -7,6 +7,7 @@ import com.admitflow.Common.ApiResponse;
 import com.admitflow.Exception.GeneralException;
 import com.admitflow.Security.Auth.Model.UserData;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -37,6 +38,12 @@ public class ApplicationController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Application submitted", saved));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('OFFICE_STAFF','ADMIN_STAFF')")
+    public ResponseEntity<ApiResponse<List<ApplicationResponse>>> list(@AuthenticationPrincipal UserData actor) {
+        return ResponseEntity.ok(ApiResponse.ok(applicationService.listForStaff(actor)));
     }
 
     @GetMapping("/{id}")

@@ -28,6 +28,14 @@ public class DocumentStorage {
         return fileRef;
     }
 
+    public byte[] load(String fileRef) throws GeneralException {
+        try {
+            return Files.readAllBytes(folder.resolve(fileRef));
+        } catch (IOException e) {
+            throw new GeneralException("404:The file could not be found");
+        }
+    }
+
     // Looks at the first bytes, because a file's name and claimed type can be faked
     private String extensionOf(byte[] content) throws GeneralException {
         if (startsWith(content, 0x25, 0x50, 0x44, 0x46)) return ".pdf";

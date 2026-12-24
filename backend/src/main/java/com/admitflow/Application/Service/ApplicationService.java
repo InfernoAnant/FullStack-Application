@@ -9,7 +9,11 @@ import com.admitflow.Application.Repo.ApplicationRepo;
 import com.admitflow.Exception.GeneralException;
 import com.admitflow.Security.Auth.Entity.Role;
 import com.admitflow.Security.Auth.Model.UserData;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +56,20 @@ public class ApplicationService {
                 institutionId, applicant.getApplicantId(), applicationNo, request.category()));
 
         return ApplicationResponse.from(application, applicant);
+    }
+
+    public List<ApplicationResponse> listForStaff(UserData actor) {
+        List<Application> applications =
+                applicationRepo.findByInstitutionIdOrderByApplicationIdDesc(actor.getInstitutionId());
+        Map<Long, Applicant> applicants = applicantRepo
+                .findAllById(applications.stream().map(Application::getApplicantId).toList())
+                .stream()
+                .collect(Collectors.toMap(Applicant::getApplicantId, Function.identity()));
+
+        return applications.stream()
+                .map(application -> ApplicationResponse.from(
+                        application, applicants.get(application.getApplicantId())))
+                .toList();
     }
 
     public ApplicationResponse findById(Long applicationId, UserData actor) throws GeneralException {
